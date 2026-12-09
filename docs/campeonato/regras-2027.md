@@ -1,6 +1,6 @@
 # Campeonato de 2027
 
-Estado: em preparação. Regra da classificação mensal: 2027-monthly-1. Formato aprovado em 09/12/2026: classificação de janeiro a novembro, conferências semestrais, repescagem em dezembro e fase final em dezembro.
+Estado: em preparação. Regra da classificação mensal: 2027-monthly-1. Formato aprovado em 09 e 10/12/2026: classificação de janeiro a novembro, conferências semestrais, repescagem em dezembro e fase final em dezembro.
 
 ## Elegibilidade e nota
 
@@ -47,18 +47,33 @@ Depois do primeiro jogo de uma conferência, os meses dela ficam travados: corre
 
 ## Fase final
 
-Em dezembro, com os oito sobreviventes. Quartas cruzadas pelo seed de cada um na sua conferência, sem confronto entre álbuns do mesmo semestre nas quartas: 1º S1 × 4º S2, 2º S1 × 3º S2, 3º S1 × 2º S2 e 4º S1 × 1º S2. Depois, semifinais e final.
+Em dezembro, com os oito sobreviventes. Quartas cruzadas pelo seed de cada um na sua conferência, sem confronto entre álbuns do mesmo semestre nas quartas:
+
+- Q1: 1º S1 × 4º S2.
+- Q2: 3º S1 × 2º S2.
+- Q3: 4º S1 × 1º S2.
+- Q4: 2º S1 × 3º S2.
+
+Caminhos fixos: semifinais Q1 × Q2 e Q3 × Q4; final entre os vencedores. Os primeiros seeds das conferências só podem se encontrar na final.
 
 ## Confrontos
 
 Cada confronto avalia o disco inteiro com nota de 0 a 20: os quatro pilares (Construção Sonora, Identidade & Personalidade, Consistência & Narrativa, Replay & Impacto), cada um de 0 a 5. A nota de confronto não altera a nota original.
+
+Empate no total /20, como em 2026:
+
+1. Maior Replay & Impacto no confronto.
+2. Maior Consistência & Narrativa no confronto.
+3. Melhor seed na conferência.
+4. Maior nota original, quando os dois têm o mesmo seed em conferências diferentes.
+5. Persistindo a igualdade, reescuta e decisão confirmada.
 
 ## Calendário
 
 Meses completos no fuso America/Sao_Paulo.
 
 - Janeiro a junho: classificação mensal.
-- Julho: conferência do 1º semestre, após o fechamento de junho.
+- Julho: conferência do 1º semestre, após o fechamento de junho, com jogos espaçados ao longo do mês e podendo se estender a agosto.
 - Julho a novembro: classificação mensal; corte em 30/11 às 23h59.
 - 1 a 3/12: repescagem.
 - Dezembro: conferência do 2º semestre, quartas, semifinais e final, prevista para cerca de 23/12.
@@ -70,9 +85,7 @@ Até a confirmação, a classificação é provisória. O proprietário registra
 
 ## Pontos pendentes
 
-- Empate dentro de um confronto.
-- Caminho das semifinais. Proposta: vencedor de 1º S1 × 4º S2 contra o de 3º S1 × 2º S2, e vencedor de 4º S1 × 1º S2 contra o de 2º S1 × 3º S2, para que os primeiros seeds das conferências só possam se encontrar na final.
-- Datas exatas da conferência de julho e da fase final.
+- Datas de cada jogo.
 - Top 50 competitivo de 2027: reservas de sobreviventes, bônus por fase e situação dos eliminados em julho.
 
 Nenhuma regra competitiva de 2026 é aplicada automaticamente a 2027. A classificação mensal faz parte da primeira entrega; repescagem, conferências, fase final e Top 50 competitivo virão em entregas seguintes, com o objetivo de ter a conferência do 1º semestre funcionando até julho de 2027.
