@@ -21,7 +21,7 @@ describe("regras privadas independentes de publicação", () => {
     expect(html).toContain("Histórico de alterações"); expect(deps.catalog).not.toHaveBeenCalled();
     expect(html).toContain(`/albuns?temporada=${year}`);
     if(year===2026) { expect(html).toContain(RULES_VERSION); expect(html).toContain(TOP50_RULES_VERSION); expect(html).toContain("substitui as disposições anteriores"); expect(html).toContain("Ler o regulamento vigente consolidado de 2026"); expect(html).toContain("Primeira rodada, reseeding e chave fixa"); }
-    else { expect(html).toContain("2027-monthly-1"); expect(html).toContain("24 vagas"); expect(html).toContain("Corte de dezembro"); expect(html).toContain("Em aberto:"); }
+    else { expect(html).toContain("2027-monthly-1"); expect(html).toContain("22 vagas diretas"); expect(html).toContain("repescagem"); expect(html).toContain("Em aberto:"); }
   });
   it("autoriza antes de consultar a temporada ou o regulamento", async () => {
     deps.owner.mockRejectedValue(new Error("AUTH_REQUIRED"));
