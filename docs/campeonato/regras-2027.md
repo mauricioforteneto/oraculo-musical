@@ -1,6 +1,6 @@
 # Campeonato de 2027
 
-Estado: em preparação. Regra da classificação mensal: 2027-monthly-1. Formato aprovado em 09 e 10/12/2026: classificação de janeiro a novembro, conferências semestrais, repescagem em dezembro e fase final em dezembro.
+Estado: em preparação. Regra da classificação mensal: 2027-monthly-1. Formato aprovado entre 09 e 10/12/2026: classificação de janeiro a novembro, conferências semestrais, repescagem em dezembro e fase final em dezembro.
 
 ## Elegibilidade e nota
 
@@ -10,7 +10,7 @@ O campeonato considera lançamentos de 2027 com avaliação original concluída 
 
 De janeiro a novembro, cada mês oferece duas vagas pelas maiores notas originais: 22 vagas diretas. Um mês com zero ou um elegível classifica somente os disponíveis; vagas vazias não são redistribuídas. O terceiro colocado de cada mês, quando existir, vai para a repescagem.
 
-Dezembro não classifica para o campeonato. Toda avaliação concluída em dezembro concorre somente ao Top 50, qualquer que seja o mês de lançamento.
+Dezembro não classifica para o campeonato. Toda avaliação concluída em dezembro concorre somente ao Top 50, desde que o disco seja lançamento de 2027.
 
 ## Desempates
 
@@ -77,7 +77,28 @@ Meses completos no fuso America/Sao_Paulo.
 - Julho a novembro: classificação mensal; corte em 30/11 às 23h59.
 - 1 a 3/12: repescagem.
 - Dezembro: conferência do 2º semestre, quartas, semifinais e final, prevista para cerca de 23/12.
-- Restante de dezembro: avaliações concorrem somente ao Top 50.
+- Restante de dezembro: avaliações de lançamentos de 2027 concorrem somente ao Top 50, até o envio ao AOTY.
+
+## Top 50
+
+Somente lançamentos de 2027 avaliados em 2027 entram no Top 50, inclusive os avaliados em dezembro. Discos de outros anos ficam apenas no ranking anual. Não há nota mínima.
+
+Campeão e vice ocupam o 1º e o 2º lugar. As outras 48 vagas são um ranking contínuo pelo índice: nota original + bônus da fase mais avançada alcançada até o momento, sem acumular bônus. O ranking muda ao longo do ano conforme as avaliações e os resultados; não há vaga reservada para quem ainda está vivo.
+
+Bônus da fase mais avançada:
+
+- Sem fase competitiva: +0.
+- Repescagem: +1.
+- 1ª rodada da conferência: +8.
+- 2ª rodada da conferência: +10. Bye conta como chegada.
+- Quartas: +12.
+- Semifinais: +14.
+
+O bônus de um álbum eliminado fica fixo; ele continua no ranking e pode ser ultrapassado por avaliações posteriores.
+
+Desempate do índice: fase mais avançada; maior nota /20 no confronto da eliminação; maior nota original. Persistindo a igualdade na última vaga, decisão confirmada em Desempates Top 50.
+
+A lista fecha no momento em que o proprietário a envia ao Year-End da comunidade do AOTY. Avaliações concluídas depois do envio não entram.
 
 ## Fechamentos e correções
 
@@ -86,6 +107,7 @@ Até a confirmação, a classificação é provisória. O proprietário registra
 ## Pontos pendentes
 
 - Datas de cada jogo.
-- Top 50 competitivo de 2027: reservas de sobreviventes, bônus por fase e situação dos eliminados em julho.
+- Momento em que o bônus começa a contar: na confirmação da vaga (fechamento do mês ou resultado da repescagem) ou somente no primeiro jogo da conferência.
+- Top 50 enviado ao AOTY antes da final: como ordenar os dois finalistas.
 
 Nenhuma regra competitiva de 2026 é aplicada automaticamente a 2027. A classificação mensal faz parte da primeira entrega; repescagem, conferências, fase final e Top 50 competitivo virão em entregas seguintes, com o objetivo de ter a conferência do 1º semestre funcionando até julho de 2027.
