@@ -94,11 +94,11 @@ Bônus da fase mais avançada:
 - Quartas: +12.
 - Semifinais: +14.
 
-O bônus de um álbum eliminado fica fixo; ele continua no ranking e pode ser ultrapassado por avaliações posteriores.
+O bônus conta a partir da confirmação da vaga: fechamento do mês para os classificados diretos (+8), resultado da repescagem para os repescados (+8) e definição dos seeds da conferência para quem recebe bye (+10). Os participantes da repescagem recebem +1 quando ela é disputada. O bônus de um álbum eliminado fica fixo; ele continua no ranking e pode ser ultrapassado por avaliações posteriores.
 
 Desempate do índice: fase mais avançada; maior nota /20 no confronto da eliminação; maior nota original. Persistindo a igualdade na última vaga, decisão confirmada em Desempates Top 50.
 
-A lista fecha no momento em que o proprietário a envia ao Year-End da comunidade do AOTY. Avaliações concluídas depois do envio não entram.
+A lista fecha no momento em que o proprietário a envia ao Year-End da comunidade do AOTY, sempre depois da final. Avaliações concluídas depois do envio não entram.
 
 ## Fechamentos e correções
 
@@ -107,7 +107,5 @@ Até a confirmação, a classificação é provisória. O proprietário registra
 ## Pontos pendentes
 
 - Datas de cada jogo.
-- Momento em que o bônus começa a contar: na confirmação da vaga (fechamento do mês ou resultado da repescagem) ou somente no primeiro jogo da conferência.
-- Top 50 enviado ao AOTY antes da final: como ordenar os dois finalistas.
 
 Nenhuma regra competitiva de 2026 é aplicada automaticamente a 2027. A classificação mensal faz parte da primeira entrega; repescagem, conferências, fase final e Top 50 competitivo virão em entregas seguintes, com o objetivo de ter a conferência do 1º semestre funcionando até julho de 2027.
