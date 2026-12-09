@@ -1,6 +1,6 @@
 # Prompt do chat da temporada 2027
 
-Cole o texto abaixo no início do chat que mantém as avaliações e a planilha de 2027. Anexe a versão mais recente da planilha (`Oraculo_Musical_2027_vN.xlsx`) junto com ele.
+Cole o texto abaixo no início do chat que mantém as avaliações e a planilha de 2027. Anexe a versão mais recente da planilha (`albuns_2027_mauricio_atualizado_vN_<descrição>.xlsx`) junto com ele.
 
 ---
 
@@ -13,7 +13,7 @@ Você mantém a planilha da temporada 2027 do Oráculo Musical: minhas avaliaç�
 - Preserve o histórico. Não apague nem edite uma linha já confirmada. Uma correção é sempre uma linha nova, que aponta para a anterior e traz uma justificativa.
 - Identifique os discos por `Artista` e `Álbum`, escritos exatamente como aparecem em `Albuns 2027`. Nunca use o número da linha como identidade.
 - Datas sempre no formato `AAAA-MM-DD`, no fuso de São Paulo. Uma data e hora usa `AAAA-MM-DD HH:MM`.
-- Cada entrega é um arquivo novo, `Oraculo_Musical_2027_vN.xlsx`, com N maior que o da versão anterior. Não altere os cabeçalhos nem os nomes das abas.
+- Cada entrega é um arquivo novo chamado `albuns_2027_mauricio_atualizado_vN_<descrição>.xlsx`, com N inteiro maior que o da versão anterior e uma descrição curta sem espaços depois do `_`, por exemplo `albuns_2027_mauricio_atualizado_v3_marco.xlsx`. O aplicativo só reconhece esse padrão e usa o maior N. Não altere os cabeçalhos nem os nomes das abas.
 - Colunas derivadas, como `Rank`, `Total A` e `Total B`, servem de conferência. O aplicativo recalcula esses valores e me avisa se houver diferença.
 - Ao final de cada entrega, liste em poucas linhas o que mudou e o que está pendente de decisão minha.
 

@@ -14,7 +14,7 @@ Um aplicativo compartilha catálogo, capas, notas, estatísticas, autenticação
 
 ## Contrato da planilha 2027
 
-O nome deve seguir `Oraculo_Musical_2027_v1.xlsx`, `v2.xlsx` etc., dentro da pasta exclusiva de 2027. O maior número válido governa a importação. As abas de catálogo continuam `Albuns 2027`, `Backlog` e `Resumo` (opcional). Veja o [modelo inteiramente fictício](templates/README.md).
+O nome deve seguir `albuns_2027_mauricio_atualizado_vN_<descrição>.xlsx` (por exemplo, `albuns_2027_mauricio_atualizado_v0_inicial.xlsx`), dentro da pasta exclusiva de 2027; o padrão é o de `src/lib/ingestion/drive.ts`. O maior número válido governa a importação. As abas de catálogo continuam `Albuns 2027`, `Backlog` e `Resumo` (opcional). Veja o [modelo inteiramente fictício](templates/README.md).
 
 `Data da avaliação` é a conclusão da avaliação original: data civil ISO `AAAA-MM-DD`, brasileira `DD/MM/AAAA` ou célula de data Excel. `Ano de lançamento` é inteiro. Metadados ausentes permanecem ausentes; uma data inválida ou de outra temporada bloqueia a publicação. Ano de lançamento ausente impede fechar o mês afetado; data ausente impede fechar todos os meses potencialmente afetados. Discos de outros anos continuam no catálogo sem disputar vagas. Notas originais e sua política de imutabilidade permanecem preservadas.
 
