@@ -66,3 +66,9 @@ As capturas ficam em `test-results/layout/`, ignorada pelo Git. É possível
 alterar esse destino com `LAYOUT_ARTIFACT_DIR` e escolher um navegador instalado
 com `CHROMIUM_PATH`; sem essa variável, o teste prefere o Chromium instalado
 pelo Playwright e aceita `/usr/bin/chromium` como alternativa.
+
+## Migração para o Railway (manual)
+
+O workflow **Migração para o Railway** (`.github/workflows/migracao-railway.yml`) é diferente dos demais. Ele usa credenciais administrativas e altera bancos reais.
+
+Ele nunca roda sozinho. Para disparar: **Actions → Migração para o Railway → Run workflow**, escolhendo a etapa. Só funciona na `main` e no ambiente `migracao-railway`, que deve exigir a sua aprovação. As etapas que escrevem pedem o host do Railway em `confirmar_destino`. Ordem, segredos e verificações estão em [migracao-railway.md](migracao-railway.md).

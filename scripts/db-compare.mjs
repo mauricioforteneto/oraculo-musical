@@ -62,9 +62,11 @@ async function inspect(side) {
 function diff(label, a, b) {
   const onlyA = a.filter(x => !b.includes(x)), onlyB = b.filter(x => !a.includes(x));
   if (!onlyA.length && !onlyB.length) { console.log(`OK   ${label} (${a.length})`); return true; }
-  console.log(`DIFERE ${label}`);
-  for (const x of onlyA) console.log(`  só na origem:  ${x}`);
-  for (const x of onlyB) console.log(`  só no destino: ${x}`);
+  console.log(`DIFERE ${label}: ${onlyA.length} só na origem, ${onlyB.length} só no destino`);
+  const LIMIT = 10;
+  for (const x of onlyA.slice(0, LIMIT)) console.log(`  só na origem:  ${x}`);
+  for (const x of onlyB.slice(0, LIMIT)) console.log(`  só no destino: ${x}`);
+  if (onlyA.length > LIMIT || onlyB.length > LIMIT) console.log("  …");
   return false;
 }
 

@@ -1,0 +1,94 @@
+name: Migração para o Railway
+# Executado só à mão, na main, no ambiente "migracao-railway" (configure revisor
+# obrigatório nele). Roteiro e segredos: docs/migracao-railway.md.
+on:
+  workflow_dispatch:
+    inputs:
+      etapa:
+        description: "ca-railway (obter CA) · verificar (só leitura) · estrutura (migrações + logins) · copiar (backup, restauração e comparação)"
+        type: choice
+        required: true
+        options: [verificar, ca-railway, estrutura, copiar]
+      confirmar_destino:
+        description: "Host do Railway (o mesmo de RAILWAY_ADMIN_URL). Obrigatório em estrutura e copiar."
+        type: string
+        required: false
+      guardar_backup:
+        description: "copiar: guardar o backup criptografado como artefato por 30 dias (exige BACKUP_PASSPHRASE)"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: migracao-railway
+  cancel-in-progress: false
+jobs:
+  etapa:
+    name: ${{ inputs.etapa }}
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: migracao-railway
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # No secrets in the environment while dependencies install.
+      - run: npm ci --no-audit --no-fund
+      - name: Versões dos servidores
+        id: versoes
+        if: inputs.etapa == 'copiar'
+        env:
+          RAILWAY_ADMIN_URL: ${{ secrets.RAILWAY_ADMIN_URL }}
+          RAILWAY_CA_CERT: ${{ secrets.RAILWAY_CA_CERT }}
+          SUPABASE_ADMIN_URL: ${{ secrets.SUPABASE_ADMIN_URL }}
+          SUPABASE_CA_CERT: ${{ secrets.SUPABASE_CA_CERT }}
+        run: bash scripts/migracao-railway.sh versoes
+      - name: Instalar cliente PostgreSQL ${{ steps.versoes.outputs.major }} (PGDG)
+        if: inputs.etapa == 'copiar'
+        env:
+          MAJOR: ${{ steps.versoes.outputs.major }}
+        run: |
+          [[ "$MAJOR" =~ ^[0-9]+$ ]]
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSLo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq "postgresql-client-${MAJOR}"
+          echo "PG_BIN=/usr/lib/postgresql/${MAJOR}/bin" >> "$GITHUB_ENV"
+      - name: Executar etapa ${{ inputs.etapa }}
+        env:
+          ETAPA: ${{ inputs.etapa }}
+          CONFIRMAR_DESTINO: ${{ inputs.confirmar_destino }}
+          BACKUP_DIR: ${{ runner.temp }}/backups
+          RAILWAY_ADMIN_URL: ${{ secrets.RAILWAY_ADMIN_URL }}
+          RAILWAY_CA_CERT: ${{ secrets.RAILWAY_CA_CERT }}
+          SUPABASE_ADMIN_URL: ${{ secrets.SUPABASE_ADMIN_URL }}
+          SUPABASE_CA_CERT: ${{ secrets.SUPABASE_CA_CERT }}
+          RAILWAY_WEB_PASSWORD: ${{ secrets.RAILWAY_WEB_PASSWORD }}
+          RAILWAY_IMPORTER_PASSWORD: ${{ secrets.RAILWAY_IMPORTER_PASSWORD }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: bash scripts/migracao-railway.sh "$ETAPA"
+      - name: Guardar backup criptografado (30 dias)
+        if: success() && inputs.etapa == 'copiar' && inputs.guardar_backup
+        env:
+          HAS_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE != '' }}
+        run: |
+          if [[ "$HAS_PASSPHRASE" != "true" ]]; then
+            echo "::error::guardar_backup exige o segredo BACKUP_PASSPHRASE; sem ele o arquivo não poderia ser aberto."
+            exit 1
+          fi
+      - if: success() && inputs.etapa == 'copiar' && inputs.guardar_backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: backup-supabase-${{ github.run_id }}
+          path: ${{ runner.temp }}/backups/*.dump.gpg
+          if-no-files-found: error
+          retention-days: 30
