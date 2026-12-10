@@ -20,10 +20,28 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
 need() {
-  for name in "$@"; do
-    [[ -n "${!name:-}" ]] || { echo "Falta o segredo ${name}." >&2; exit 1; }
-  done
+  local missing=()
+  for name in "$@"; do [[ -n "${!name:-}" ]] || missing+=("$name"); done
+  if (( ${#missing[@]} )); then
+    echo "Segredos ausentes nesta execução: ${missing[*]}" >&2
+    echo "Cadastre-os em Settings > Environments > migracao-railway > Environment secrets" >&2
+    echo "(não em Variables, Codespaces ou Dependabot), com esses nomes exatos." >&2
+    exit 1
+  fi
 }
+
+# confirmar_destino is a plain input, visible in the run: it must never carry a URL or password.
+if [[ "${CONFIRMAR_DESTINO:-}" == *"://"* || "${CONFIRMAR_DESTINO:-}" == *"@"* || "${CONFIRMAR_DESTINO:-}" == *"/"* || "${CONFIRMAR_DESTINO:-}" == *":"* ]]; then
+  echo "confirmar_destino deve ser só o host (ex.: nome.proxy.rlwy.net), sem usuário, senha, porta ou /railway." >&2
+  echo "Se você colou a URL com a senha, troque a senha do postgres no Railway e atualize RAILWAY_ADMIN_URL." >&2
+  exit 1
+fi
+
+case "$etapa" in
+  ca-railway) need RAILWAY_ADMIN_URL ;;
+  versoes|verificar|copiar) need RAILWAY_ADMIN_URL RAILWAY_CA_CERT SUPABASE_ADMIN_URL SUPABASE_CA_CERT ;;
+  estrutura) need RAILWAY_ADMIN_URL RAILWAY_CA_CERT SUPABASE_ADMIN_URL SUPABASE_CA_CERT RAILWAY_WEB_PASSWORD RAILWAY_IMPORTER_PASSWORD ;;
+esac
 # TLS comes only from the CA secrets; sslmode in a URL could weaken it.
 plain_url() {
   [[ "${!1}" != *"?"* ]] || { echo "${1} não deve ter parâmetros (?sslmode=...): o TLS é configurado pela CA." >&2; exit 1; }
@@ -49,7 +67,7 @@ fi
 target_host="$(node -e 'console.log(new URL(process.env.RAILWAY_ADMIN_URL).hostname)')"
 confirm() {
   if [[ "${CONFIRMAR_DESTINO:-}" != "$target_host" ]]; then
-    echo "Etapa recusada: confirmar_destino precisa ser exatamente o host de RAILWAY_ADMIN_URL. Nada foi feito." >&2
+    echo "Etapa recusada: confirmar_destino precisa ser exatamente o host de RAILWAY_ADMIN_URL (sem porta). Nada foi feito." >&2
     exit 1
   fi
 }
