@@ -1,6 +1,6 @@
 import { requestSeason, SeasonError } from "@/lib/seasons/context";
-import { authClient, authConfigured } from "@/lib/auth";
-import { ownerAccess, sameOrigin } from "@/lib/access";
+import { ownerSession } from "@/lib/auth";
+import { sameOrigin } from "@/lib/access";
 import { syncDriveSource, SyncServiceError } from "@/lib/ingestion/sync-service";
 
 export const runtime = "nodejs";
@@ -20,18 +20,15 @@ export async function POST(request: Request) {
   if (!sameOrigin(request.headers.get("origin"), process.env.APP_ORIGIN)) {
     return Response.json({ error: "ORIGIN_REJECTED" }, { status: 403, headers: noStore });
   }
-  if (!authConfigured()) return Response.json({ error: "AUTH_NOT_CONFIGURED" }, { status: 401, headers: noStore });
-
-  const client = await authClient();
-  const { data, error } = await client.auth.getUser();
-  const access = ownerAccess(process.env.OWNER_USER_ID, error ? undefined : data.user?.id);
-  if (access === "unauthenticated" || access === "unconfigured") {
+  const { access, userId } = await ownerSession();
+  if (access === "unconfigured") return Response.json({ error: "AUTH_NOT_CONFIGURED" }, { status: 401, headers: noStore });
+  if (access === "unauthenticated") {
     return Response.json({ error: "UNAUTHENTICATED" }, { status: 401, headers: noStore });
   }
   if (access === "forbidden") return Response.json({ error: "FORBIDDEN" }, { status: 403, headers: noStore });
 
   try {
-    const result = await syncDriveSource(data.user!.id, requestSeason(request));
+    const result = await syncDriveSource(userId!, requestSeason(request));
     return Response.json(result, { headers: noStore });
   } catch (cause) {
     const code = cause instanceof SyncServiceError || cause instanceof SeasonError ? cause.code : "SYNC_FAILED";
