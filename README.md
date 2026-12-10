@@ -2,7 +2,7 @@
 
 Aplicação web pessoal, confortável no celular, para consultar avaliações de álbuns, ranking anual Top 50, campeonato, estatísticas e histórico de publicações.
 
-**Estado: acesso, sincronização e restauração validados localmente.** Login Google via Supabase, banco hospedado, leitura privada do Drive, publicação transacional e repetição idempotente foram exercitados com a fonte pessoal. Backup criptografado e restauração isolada conferiram. A navegação foi dividida em páginas de consulta e operação; o backlog está temporariamente oculto, com os dados preservados. O usuário dispensou por ora os ensaios com segunda conta e pasta de teste; configuração hospedada e critérios de publicação ainda pendem. Dados pessoais permanecem fora do Git.
+**Estado: acesso, sincronização e restauração validados localmente.** Login Google (então via Supabase), banco hospedado, leitura privada do Drive, publicação transacional e repetição idempotente foram exercitados com a fonte pessoal. Backup criptografado e restauração isolada conferiram. A navegação foi dividida em páginas de consulta e operação; o backlog está temporariamente oculto, com os dados preservados. O usuário dispensou por ora os ensaios com segunda conta e pasta de teste; configuração hospedada e critérios de publicação ainda pendem. Dados pessoais permanecem fora do Git.
 
 ## Fluxo aprovado
 
@@ -30,6 +30,7 @@ Excel versionado em pasta privada do Google Drive → sincronização solicitada
 | [Decisões](docs/decisions.md) | Confirmados, propostas e 14 pendências do regulamento |
 | [Backlog](docs/backlog.md) | Ordem de implementação e testes de aceite |
 | [Setup e operação](docs/setup.md) | Executar localmente, configurar acesso e aplicar migrações |
+| [Migração para o Railway](docs/migracao-railway.md) | Login Google direto, cópia verificada do banco e etapas com aprovação |
 | [Capas dos álbuns](docs/artwork.md) | Busca gratuita, revisão manual, retomada e migração de ativação |
 | [Navegação e páginas](docs/navigation.md) | Rotas, menu mobile, detalhes, filtros e backlog oculto |
 | [Identidade visual](docs/design-system.md) | Tema escuro, componentes e padrões visuais |

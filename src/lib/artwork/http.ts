@@ -1,17 +1,14 @@
 import { SeasonError } from "@/lib/seasons/context";
 import 'server-only';
-import { authClient, authConfigured } from '@/lib/auth';
-import { sameOrigin, ownerAccess } from '@/lib/access';
+import { ownerSession } from '@/lib/auth';
+import { sameOrigin } from '@/lib/access';
 import { ArtworkError, artworkErrorCode } from './types';
 const headers={'Cache-Control':'private, no-store, max-age=0'};
 export async function artworkRequest(request: Request,handler: (userId: string)=>Promise<unknown>) {
   if(!sameOrigin(request.headers.get('origin'),process.env.APP_ORIGIN)) return Response.json({error:'ORIGIN_REJECTED'},{status:403,headers});
-  if(!authConfigured()) return Response.json({error:'UNAUTHENTICATED'},{status:401,headers});
-  const client=await authClient();
-  const {data,error}=await client.auth.getUser();
-  const access=ownerAccess(process.env.OWNER_USER_ID,error ? undefined : data.user?.id);
+  const {access,userId}=await ownerSession();
   if(access!=='allowed') return Response.json({error:access==='forbidden' ? 'FORBIDDEN':'UNAUTHENTICATED'},{status:access==='forbidden' ? 403:401,headers});
-  try { return Response.json(await handler(data.user!.id),{headers}); }
+  try { return Response.json(await handler(userId!),{headers}); }
   catch(cause) {
     if(cause instanceof SeasonError) return Response.json({error:cause.code},{status:["SOURCE_CONFIGURATION_INVALID","SOURCE_NOT_CONFIGURED"].includes(cause.code) ? 503:400,headers});
     const code=cause instanceof ArtworkError ? cause.code : 'ARTWORK_STORAGE_UNAVAILABLE';

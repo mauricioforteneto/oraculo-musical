@@ -2,7 +2,7 @@
 
 ## O que já existe
 
-Next.js App Router, TypeScript, tela de entrada em português, login Google via Supabase Auth com PKCE, callback e logout, validação de proprietário no servidor, cookies HttpOnly/SameSite e POSTs com verificação de origem. Sem autenticação configurada, o desenvolvimento no loopback pode exibir somente a prévia privada local se `.private/source-preview.json` existir; fora desse caso o acesso fica fechado. Não há cadastro público no código; é necessário desligá-lo também no Supabase.
+Next.js App Router, TypeScript, tela de entrada em português, login Google direto (OpenID Connect com PKCE), callback e logout, validação de proprietário no servidor, cookies HttpOnly/SameSite e POSTs com verificação de origem. Sem autenticação configurada, o desenvolvimento no loopback pode exibir somente a prévia privada local se `.private/source-preview.json` existir; fora desse caso o acesso fica fechado.
 
 Parser XLSX, serviço de publicação transacional, endpoint POST protegido e consulta do ranking estão implementados. O botão só é habilitado com OAuth, banco de leitura/escrita e Drive configurados. As migrações 0001 e 0002 foram aplicadas no projeto Supabase configurado, e login, Drive e primeira publicação foram exercitados localmente. Backup/restauração isolada conferiu; validação com outra conta ainda pende. Não há provisionamento automático.
 
@@ -20,28 +20,22 @@ Não compartilhe `node_modules` entre Windows e WSL: dependências nativas como 
 
 Sem credenciais a aplicação inicia e mostra somente a preparação de acesso. Nenhuma chave de serviço é necessária para build. `APP_ORIGIN` deve ser a origem exata usada no navegador; em produção usar HTTPS. Não usar Host/Forwarded recebidos para decidir a origem confiável.
 
-## Configuração: Google + Supabase
+## Configuração: login Google
 
-Este roteiro registra a configuração manual usada no ensaio local. Não enviar senhas ou chaves na conversa. Nenhum desses serviços foi configurado automaticamente.
+O login é feito diretamente com o Google (OpenID Connect com PKCE), sem Supabase Auth. Não enviar segredos na conversa. Nenhum serviço é configurado automaticamente. A troca a partir do Supabase está em [migracao-railway.md](migracao-railway.md).
 
-1. No Supabase, criar projeto na organização Free, sem trial/upgrade pago. Guardar a senha do banco em gerenciador de senhas. Aguardar o projeto ficar disponível.
-2. Em Authentication → Providers → Google, localizar a URL de callback do projeto; será semelhante a `https://<ref>.supabase.co/auth/v1/callback`. Copiar exatamente o valor do painel.
-3. No Google Cloud/Google Auth Platform, criar ou selecionar projeto. Configurar nome do aplicativo, e-mail de suporte e Audience apropriada; se usar modo Testing, incluir somente seu e-mail como test user. Usar apenas escopos de identidade: openid, e-mail e perfil. Não adicionar Drive ao login.
-4. Criar cliente OAuth do tipo Web application. Origem autorizada local: `http://localhost:3000`. URI de redirecionamento: callback do Supabase copiado no passo 2. Mesmo com app local, o callback Google é do Supabase hospedado, não localhost:3000.
-5. Copiar Client ID e Client Secret para o provider Google no Supabase e ativá-lo. O secret fica no painel Supabase, não no código ou `.env.local` do Next.js.
-6. Em Authentication → URL Configuration, definir Site URL como `http://localhost:3000` e adicionar `http://localhost:3000/auth/callback` aos redirects permitidos. Na hospedagem futura, adicionar a URL HTTPS exata equivalente, sem curingas amplos.
-7. Em Authentication → Users, pré-criar um usuário com exatamente o e-mail da conta Google que usará o app, confirmando esse e-mail. Se o painel exigir senha administrativa para criar o usuário, gerar uma aleatória; ela não será usada pelo app. Copiar o UUID para OWNER_USER_ID. Não usar apenas o e-mail como autorização.
-8. Desligar Allow new users to sign up e login anônimo. Desativar o provider de e-mail/senha para que o acesso de usuário seja pelo Google. Supabase documenta vinculação automática de identidades com mesmo e-mail verificado; conferir que o primeiro login Google reutiliza o UUID criado. Se houver erro de vinculação, corrigir identidade/e-mail no painel, sem liberar cadastro geral como contorno.
-9. Em `.env.local`, preencher APP_ORIGIN, SUPABASE_URL (Project URL), SUPABASE_PUBLISHABLE_KEY (chave publicável) e OWNER_USER_ID. Não usar service_role no lugar da chave publicável. Reiniciar `npm run dev`.
-10. Abrir o app, usar “Entrar com Google”, conferir que sua conta entra e sair. Após a sincronização, conferir o ranking. Cancelamento, callback expirado e bloqueio de outra conta ainda precisam de verificação controlada.
+1. No Google Cloud/Google Auth Platform, configurar nome do aplicativo, e-mail de suporte e Audience. Em modo Testing, incluir somente o seu e-mail como test user. Escopo necessário: apenas `openid`. Não adicionar Drive ao login.
+2. Criar um cliente OAuth do tipo Web application. Redirect URI: `APP_ORIGIN` + `/auth/callback`, exatamente. Local: `http://localhost:3000/auth/callback`; hospedado: a URL HTTPS equivalente, sem curingas.
+3. Em `.env.local`, preencher `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` e `AUTH_SESSION_SECRET` (`openssl rand -base64 48`; no mínimo 32 caracteres). Usar um segredo diferente em cada ambiente.
+4. `OWNER_USER_ID` é o UUID interno do dono, gravado como ator em sincronizações, congelamentos e capas. Quem veio do Supabase mantém o UUID que já usava. Em instalação nova, gerar um com `node -e "console.log(crypto.randomUUID())"`.
+5. Com o servidor parado, executar `npm run auth:owner-sub`, entrar com a conta do dono e copiar `OWNER_GOOGLE_SUB` para `.env.local`. A autorização usa esse identificador estável, não o e-mail.
+6. Reiniciar `npm run dev`, entrar com Google, conferir que a sua conta entra e sair.
 
-Fontes: [Google no Supabase](https://supabase.com/docs/guides/auth/social-login/auth-google), [vinculação de identidade](https://supabase.com/docs/guides/auth/auth-identity-linking). Nomes de menus podem mudar. O login do proprietário foi exercitado na conta real; os cenários alternativos acima ainda não.
-
-Páginas verificam `getUser()` e UUID permitido, independentemente do proxy. Conta diferente é desconectada no callback. Proteção em duas etapas da conta Google pode permanecer habilitada; isso não equivale a implementar MFA/AAL2 próprio do Supabase. Rate limiting do provedor deve permanecer ativo.
+Páginas e endpoints validam a sessão no servidor de forma independente: cookie assinado (HMAC-SHA256), HttpOnly, SameSite=Lax, `__Host-` em HTTPS, 14 dias, com `sub` igual a `OWNER_GOOGLE_SUB`. Outra conta não recebe sessão. Trocar `AUTH_SESSION_SECRET` ou `OWNER_GOOGLE_SUB` encerra todas as sessões. Não há cadastro: só o `sub` configurado entra. A verificação em duas etapas da conta Google pode continuar ativa.
 
 ## Banco e migrações
 
-Na mesma etapa de configuração do Supabase:
+Os passos abaixo citam o painel do Supabase, usado até a migração. No Railway, seguir [migracao-railway.md](migracao-railway.md), que usa os mesmos scripts.
 
 1. Abrir Connect no painel. Para migração, usar conexão direta ou Session pooler caso a rede local não suporte IPv6; não usar Transaction pooler para o runner, que mantém lock de sessão.
 2. Criar `.env.migration.local` apenas no ambiente local de manutenção, com uma linha `DATABASE_MIGRATION_URL=<URI_ADMINISTRATIVA>`. Substituir a senha e codificar caracteres especiais na URI. Não colocar essa variável em `.env.local`: o Next carrega esse arquivo no servidor web. Manter verificação TLS; nunca usar `rejectUnauthorized=false`. Se necessário, configurar o certificado CA conforme as instruções de conexão do painel.

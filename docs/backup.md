@@ -1,11 +1,11 @@
 # Backup privado e restauração de ensaio
 
-Este procedimento cobre os esquemas `oraculo` e `oraculo_migrations` do PostgreSQL. Login do Supabase, configurações do projeto, papéis SQL, segredos e arquivos no Drive precisam de recuperação separada. A primeira cópia fica em `.private/backups/`, fora do Git; uma cópia no mesmo computador ainda não protege contra perda desse computador.
+Este procedimento cobre os esquemas `oraculo` e `oraculo_migrations` do PostgreSQL. Configuração do login Google, configurações do provedor, papéis SQL, segredos e arquivos no Drive precisam de recuperação separada. A primeira cópia fica em `.private/backups/`, fora do Git; uma cópia no mesmo computador ainda não protege contra perda desse computador.
 
 ## Preparar
 
 1. Usar `pg_dump` da versão 17 ou superior, compatível com o servidor atual. O script procura `pg_dump` no `PATH` ou em `.private/tools/pg17/`. Instalar também `gpg`.
-2. No Supabase, abrir **Database → Settings → SSL Configuration → Download Certificate**. Salvar o certificado do projeto em `.private/supabase-ca.crt` (ou definir `BACKUP_CA_CERT` em `.env.migration.local`). O backup usa `verify-full` e não reduz a verificação TLS se o certificado estiver ausente.
+2. No Supabase, abrir **Database → Settings → SSL Configuration → Download Certificate**. Salvar o certificado do projeto em `.private/supabase-ca.crt` (ou definir `BACKUP_CA_CERT` em `.env.migration.local`). No Railway, usar `BACKUP_CA_CERT=.private/railway-ca.crt`, obtido conforme [migracao-railway.md](migracao-railway.md). O backup usa `verify-full` e não reduz a verificação TLS se o certificado estiver ausente.
 3. Manter a URI administrativa apenas em `.env.migration.local`, na variável `DATABASE_MIGRATION_URL`.
 4. Criar uma senha aleatória para criptografia, sem a imprimir nem enviar pela conversa:
 

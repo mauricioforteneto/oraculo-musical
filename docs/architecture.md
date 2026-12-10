@@ -44,11 +44,11 @@ Não configurar cron no MVP. Para etapa futura, Hobby permite no máximo execuç
 
 ## Acesso pessoal e segredos
 
-- Supabase Auth com login Google e um usuário previamente cadastrado, conforme preferência posterior do usuário; cadastro público desligado. Validar sessão no servidor e comparar UUID com OWNER_USER_ID em toda consulta e sincronização. Usar proteção em duas etapas da conta Google; MFA próprio do Supabase ainda não implementado.
+- Login Google direto (OpenID Connect + PKCE), sem provedor de autenticação intermediário; a sessão é um cookie assinado. Autorização pelo `sub` Google igual a OWNER_GOOGLE_SUB em toda página, consulta e sincronização; o ator gravado continua sendo o UUID OWNER_USER_ID. Usar a verificação em duas etapas da conta Google. Migração do Supabase para o Railway em [migracao-railway.md](migracao-railway.md).
 - Respostas pessoais com cache privado/no-store, sem HTML estático público ou cache CDN compartilhado. Nenhum dado em logs de build ou previews públicos.
 - Se tabelas forem expostas pela Data API, habilitar RLS e negar escrita ao cliente; preferir esquema privado para as tabelas do domínio, não exposto pela API. Papel SQL leitor sem INSERT/UPDATE/DELETE. Não depender apenas de ocultar botões.
 - A sincronização exige POST, origem validada e proteção CSRF compatível com cookies seguros. Negar GET para operação manual. Limitar frequência e uma execução concorrente por fonte.
-- Chaves SQL, conta de serviço Google e chave administrativa Supabase nunca têm prefixo NEXT_PUBLIC. Uma chave publicável não substitui autorização. O runtime proposto não precisa da service_role para consultar ou sincronizar.
+- Chaves SQL, conta de serviço Google, client secret OAuth, AUTH_SESSION_SECRET e chave administrativa do banco nunca têm prefixo NEXT_PUBLIC. Uma chave publicável não substitui autorização. O runtime proposto não precisa da service_role para consultar ou sincronizar.
 - Segredos em gerenciador da hospedagem; `.env.local` somente local. Não registrar tokens, URLs assinadas, linhas completas ou mensagens brutas que contenham credenciais.
 - Para o PostgreSQL, TLS e pool pequeno; separar URL de migração da URL pooled e configurar driver conforme o modo de pooling. Não confiar em variáveis de sessão persistentes entre transações.
 

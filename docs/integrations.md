@@ -1,10 +1,10 @@
 # Integrações e contratos
 
-Implementados login Google via Supabase, seleção/download do Drive, parser XLSX e fluxo de publicação PostgreSQL. Verificações locais usam dados ou respostas sintéticas; nenhuma integração remota foi validada com credenciais da aplicação. A leitura pelo conector confirma descoberta parcial da fonte, não acesso do backend.
+Implementados login Google direto (OpenID Connect), seleção/download do Drive, parser XLSX e fluxo de publicação PostgreSQL. Verificações locais usam dados ou respostas sintéticas; nenhuma integração remota foi validada com credenciais da aplicação. A leitura pelo conector confirma descoberta parcial da fonte, não acesso do backend.
 
 ## Login Google
 
-`POST /auth/login` valida origem e inicia Google OAuth por Supabase com PKCE. `GET /auth/callback` troca código pela sessão e consulta usuário autenticado; só OWNER_USER_ID recebe acesso. Cancelamento, código inválido e conta diferente retornam ao login. Destino é fixo em APP_ORIGIN, sem aceitar `next` ou Host do cliente. Sem solicitação de escopo Drive ou uso do token Google para sincronização. Setup manual em [setup.md](setup.md).
+`POST /auth/login` valida a origem e inicia o login Google direto (OpenID Connect) com PKCE S256, `state` e `nonce` guardados num cookie curto, assinado e HttpOnly. `GET /auth/callback` confere `state`, troca o código com o verifier, valida o ID token (assinatura, emissor, audiência, validade e `nonce`) e só cria sessão se o `sub` for OWNER_GOOGLE_SUB. A sessão aponta para o OWNER_USER_ID interno. Cancelamento, código inválido e conta diferente voltam ao login. O destino é fixo em APP_ORIGIN, sem aceitar `next` ou Host do cliente. Escopo apenas `openid`; nenhum token Google é guardado nem usado na sincronização. Configuração em [setup.md](setup.md).
 
 ## Google Drive: entrada privada somente leitura
 

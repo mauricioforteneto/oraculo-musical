@@ -1,7 +1,7 @@
 import {beforeEach,afterEach,describe,it,expect,vi} from 'vitest';
-const deps=vi.hoisted(()=>({configured:vi.fn(),user:vi.fn(),factory:vi.fn(),batch:vi.fn(),search:vi.fn(),selection:vi.fn()}));
+const deps=vi.hoisted(()=>({session:vi.fn(),factory:vi.fn(),batch:vi.fn(),search:vi.fn(),selection:vi.fn()}));
 vi.mock('server-only',()=>({}));
-vi.mock('@/lib/auth',()=>({authConfigured:deps.configured,authClient:async()=>({auth:{getUser:deps.user}})}));
+vi.mock('@/lib/auth',()=>({ownerSession:deps.session}));
 vi.mock('@/lib/artwork/service',()=>({configuredArtworkService:deps.factory}));
 import {POST as batch} from '../../src/app/api/artwork/batch/route';
 import {POST as search} from '../../src/app/api/artwork/[id]/search/route';
@@ -11,7 +11,7 @@ const id='00000000-0000-4000-8000-000000000001';
 const request=(body:unknown={},origin='https://oraculo.example',season='')=>new Request(`https://oraculo.example/api/artwork${season?`?temporada=${season}`:''}`,{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify(body)});
 beforeEach(()=>{
   vi.resetAllMocks();vi.stubEnv('APP_ORIGIN','https://oraculo.example');vi.stubEnv('OWNER_USER_ID','owner');
-  deps.configured.mockReturnValue(true);deps.user.mockResolvedValue({data:{user:{id:'owner'}},error:null});
+  deps.session.mockResolvedValue({access:'allowed',userId:'owner'});
   deps.factory.mockReturnValue({batch:deps.batch,search:deps.search,selection:deps.selection});
   deps.batch.mockResolvedValue({processed:1});deps.search.mockResolvedValue({candidates:[]});deps.selection.mockResolvedValue({status:'hidden'});
 });
@@ -27,9 +27,9 @@ describe('endpoints privados de capas',()=>{
   });
   for(const [name,call] of [['lote',(r:Request)=>batch(r)],['pesquisa',(r:Request)=>search(r,{params:Promise.resolve({id})})],['seleção',(r:Request)=>selection(r,{params:Promise.resolve({id})})]] as const) {
     it(`rejeita origem e sessão antes do serviço: ${name}`,async()=>{
-      expect((await call(request({},'https://foreign.example'))).status).toBe(403);expect(deps.user).not.toHaveBeenCalled();
-      deps.user.mockResolvedValue({data:{user:null},error:null});expect((await call(request())).status).toBe(401);
-      deps.user.mockResolvedValue({data:{user:{id:'other'}},error:null});expect((await call(request())).status).toBe(403);
+      expect((await call(request({},'https://foreign.example'))).status).toBe(403);expect(deps.session).not.toHaveBeenCalled();
+      for(const access of ['unauthenticated','unconfigured']) {deps.session.mockResolvedValue({access});expect((await call(request())).status).toBe(401);}
+      deps.session.mockResolvedValue({access:'forbidden'});expect((await call(request())).status).toBe(403);
       expect(deps.factory).not.toHaveBeenCalled();
     });
   }
