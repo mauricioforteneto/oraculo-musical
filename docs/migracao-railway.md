@@ -2,7 +2,9 @@
 
 Roteiro para levar o banco PostgreSQL e o login Google do Supabase para o Railway. O código está pronto e testado. **Nenhuma conta foi alterada** (Supabase, Railway, Google Cloud) e nada foi implantado.
 
-Cada fase marcada com **⏸ Aprovação** altera uma conta externa ou a produção. Ela só começa depois do seu sim explícito para aquela fase. Um sim vale só para a fase em que foi dado. As demais fases rodam apenas na sua máquina.
+Cada fase marcada com **⏸ Aprovação** altera uma conta externa ou a produção. Ela só começa depois do seu sim explícito para aquela fase. Um sim vale só para a fase em que foi dado.
+
+Nada roda no seu computador: os valores vêm do painel do Supabase, e a cópia do banco é feita pelo workflow manual **Migração para o Railway** no GitHub Actions.
 
 ## O que muda
 
@@ -19,175 +21,166 @@ O que **não** muda: regras de negócio, rotas, papéis SQL (`oraculo_reader`, `
 
 Para encerrar todas as sessões, troque `AUTH_SESSION_SECRET` ou `OWNER_GOOGLE_SUB`. Os dois valores são lidos a cada requisição.
 
-## Ferramentas novas
+## Ferramentas
 
-| Comando | Faz | Altera algo? |
+O workflow `.github/workflows/migracao-railway.yml` só roda quando é disparado à mão, na `main`, e no ambiente `migracao-railway` do GitHub. Cada execução faz uma etapa, chamando `scripts/migracao-railway.sh`:
+
+| Etapa | Faz | Altera algo? |
 | --- | --- | --- |
-| `npm run auth:owner-sub` | Login Google local que imprime o `sub` da conta, somente no terminal | Não |
-| `npm run db:migrate` | Já existia. Aplica `db/migrations` | Sim, no banco de `DATABASE_MIGRATION_URL` |
-| `npm run db:backup` | Já existia. Gera o dump criptografado com GPG | Não (só lê) |
-| `npm run db:restore` | Carrega os dados de um `.dump.gpg` em um destino **recém-migrado e vazio**, numa única transação | Sim, no destino. Recusa destino com dados |
-| `npm run db:compare` | Compara origem e destino: tabelas, colunas, restrições, índices, papéis, permissões e, por tabela, contagem e hash do conteúdo | Não (transação só leitura) |
+| `ca-railway` | Lê a CA própria do Postgres do Railway. Confere que ela assina o certificado do servidor e cobre o host. Imprime o PEM e a impressão digital | Não |
+| `verificar` | Versões e comparação entre origem e destino | Não (só leitura) |
+| `estrutura` | Migrações 0001–0009 no Railway e logins `oraculo_web`/`oraculo_importer`. A senha vai ao servidor já como verificador SCRAM. Depois entra com cada login e confere as permissões | Sim, no Railway. Exige `confirmar_destino` |
+| `copiar` | Backup criptografado do Supabase, restauração no Railway (`db:restore`) e comparação (`db:compare`). Só termina com sucesso se o resultado for "equivalentes" | Sim, no Railway. Exige `confirmar_destino` e recusa destino com dados |
 
-Todos exigem TLS `verify-full` com a CA do servidor e não imprimem URLs, senhas nem linhas de dados. As variáveis ficam em `.env.migration.local`, que é ignorado pelo Git:
+Garantias de todas as etapas:
+- TLS `verify-full` com as CAs dos segredos. URLs com `?sslmode=` são recusadas.
+- Não imprimem URLs, senhas nem linhas de dados.
+- Os segredos só entram nos passos que os usam, nunca na instalação das dependências.
+- O workflow tem permissão só de leitura no repositório e não roda duas vezes ao mesmo tempo.
 
-```bash
-# Origem (Supabase) — somente leitura no compare
-DATABASE_SOURCE_URL=postgresql://postgres.<ref>:<SENHA>@<host-do-session-pooler>:5432/postgres
-SOURCE_CA_CERT=.private/supabase-ca.crt
-# Destino (Railway, URL pública do TCP proxy)
-DATABASE_TARGET_URL=postgresql://postgres:<SENHA>@<host-do-proxy>:<porta>/railway
-TARGET_CA_CERT=.private/railway-ca.crt
-```
+Os mesmos scripts (`npm run db:migrate`, `db:backup`, `db:restore`, `db:compare`) continuam funcionando à mão, com `.env.migration.local`, para quem tiver um ambiente de manutenção.
 
-### Ensaio feito em 10/12/2026 (dados sintéticos)
+### Ensaios (dados sintéticos)
 
-O roteiro abaixo foi executado de ponta a ponta com dois PostgreSQL 16 locais, cada um com TLS e CA própria. Nenhum dado pessoal foi usado.
+Os ensaios usaram dois PostgreSQL 16 locais, cada um com TLS e CA própria. O destino imitava a imagem do Railway, com a CA num `root.crt` ao lado do certificado do servidor. Nenhum dado pessoal foi usado.
 
-1. `db:migrate` nos dois bancos, com `?sslmode=verify-full&sslrootcert=…` na URL: 0001 a 0009 aplicadas.
-2. `db:compare` antes da cópia: estrutura e permissões iguais, dados diferentes. Saída 1, como esperado.
-3. `db:backup` na origem, gerando o `.dump.gpg`.
-4. `db:restore` sem confirmação: recusado. Com backup truncado: nada confirmado, linhas-semente intactas. Real: concluído.
-5. `db:compare` depois: as 24 tabelas, as 9 migrações, os 2 papéis e as 100 permissões iguais, com "Origem e destino são equivalentes".
-6. `db:restore` repetido: recusado ("O destino já tem dados").
-7. App de produção (`next start`) apontado para o destino com os papéis `oraculo_web`/`oraculo_importer`:
-   - Sessão do dono: páginas com 200.
-   - Sem cookie, outra conta ou cookie adulterado: redirecionamento para o login.
-   - Logout: apaga o cookie.
-   - `DATABASE_CA_CERT` com a CA certa conecta; com outra CA é recusado.
+- **Scripts (10/12/2026):**
+  - Backup truncado: nada confirmado, linhas-semente intactas.
+  - Restauração real seguida da comparação: "Origem e destino são equivalentes" nas 24 tabelas, 9 migrações, 2 papéis e 100 permissões.
+  - Segunda restauração: recusada.
+  - App de produção apontado para o destino:
+    - O dono recebe 200.
+    - Sem cookie, outra conta ou cookie adulterado: login.
+    - `DATABASE_CA_CERT` certa conecta; outra é recusada.
+- **Etapas do workflow** (o script do workflow, rodado fora do GitHub):
+  - `ca-railway` obteve exatamente o `root.crt` do servidor.
+  - `estrutura`:
+    - Sem `confirmar_destino`: recusada.
+    - Normal: migrações aplicadas, logins criados e testados.
+    - Repetida: nada aplicado de novo, senhas atualizadas.
+  - URL com `sslmode`: recusada.
+  - `copiar`: "equivalentes". Repetida: recusada.
+  - `actionlint` e `shellcheck` sem avisos.
 
-O ensaio **não** cobriu: o login real no Google (exige o seu cliente OAuth), um servidor do Railway, PostgreSQL 17/18 nem o volume real dos seus dados.
+**Não** foram cobertos: a execução no GitHub Actions em si (instalação do cliente PGDG incluída), o login real no Google, um servidor do Railway, PostgreSQL 17/18 e o volume real dos seus dados.
 
 ---
 
-## Fase 0 — Revisão do código (local)
+## Fase 1 — Valores do dono (Supabase, só leitura)
 
-1. Revisar e mesclar o branch com o novo login e os scripts. Sem deploy.
-2. Rodar `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:integration` e `npm run test:e2e`.
+No SQL Editor do Supabase:
 
-## Fase 1 — ⏸ Aprovação: Google Cloud (cliente OAuth)
+```sql
+select u.id as owner_user_id, i.provider_id as owner_google_sub
+from auth.users u
+join auth.identities i on i.user_id = u.id and i.provider = 'google'
+where u.email = '<seu e-mail Google>';
 
-Hoje o cliente OAuth tem como redirect o callback do Supabase (`https://<ref>.supabase.co/auth/v1/callback`). **Não remova esse redirect agora**: ele mantém o login atual funcionando até a troca.
+-- conferência: deve devolver o mesmo UUID
+select distinct requested_by from oraculo.sync_runs;
 
-1. Em Google Auth Platform → Clients, abrir o cliente Web existente (ou criar um novo do tipo *Web application*).
-2. Em *Authorized redirect URIs*, **adicionar**:
-   - `http://localhost:3000/auth/callback` (teste local)
-   - `https://<domínio-do-app-no-railway>/auth/callback`. Adicionar depois da Fase 6, quando o domínio existir.
-3. Client secret: o Google normalmente não exibe de novo o segredo de um cliente antigo. Se você não tiver o valor, use *Add secret* para criar um segundo segredo. O antigo continua valendo para o Supabase até a desativação.
-4. Data Access / escopos: basta `openid`. O app não pede e-mail, perfil nem Drive.
-5. Se o app estiver em modo *Testing*, manter a sua conta como test user.
-
-## Fase 2 — Login novo, local, ainda com o banco do Supabase
-
-Nenhuma conta muda nesta fase. Em `.env.local`:
-
-```bash
-GOOGLE_OAUTH_CLIENT_ID=<client id>
-GOOGLE_OAUTH_CLIENT_SECRET=<client secret>
-AUTH_SESSION_SECRET=<saída de: openssl rand -base64 48>
-OWNER_USER_ID=<o mesmo UUID de hoje — não trocar>
-OWNER_GOOGLE_SUB=<passo 2>
+-- versão da origem
+show server_version;
 ```
 
-1. Remover `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` do `.env.local`, porque o código não os usa mais. Manter `DATABASE_READ_URL` e `DATABASE_SYNC_URL` do Supabase por enquanto.
-2. Com o `npm run dev` parado, rodar `npm run auth:owner-sub`, abrir o link e entrar com a sua conta. Copiar a linha `OWNER_GOOGLE_SUB=…`. O `sub` é o identificador estável da conta e não muda se o e-mail mudar.
-3. Rodar `npm run dev`, entrar com Google e conferir Início, Álbuns, Top 50 e Sincronização. Depois sair.
-4. Opcional: tentar outra conta Google, que deve voltar com "Esta conta não tem acesso".
+Guarde `owner_user_id` e `owner_google_sub` no gerenciador de senhas. Eles entram nas variáveis do app na Fase 7.
 
-## Fase 3 — ⏸ Aprovação: criar o projeto e o Postgres no Railway
+## Fase 2 — ⏸ Aprovação: criar o projeto e o Postgres no Railway
 
 > Custo: o Railway cobra por uso. O README deste projeto registra "não habilitar cobranças ou planos pagos". Confira o plano antes de criar. Esta decisão é sua.
 
-1. Antes, ver a versão da origem. No SQL Editor do Supabase: `show server_version;`. No Railway, escolher a **mesma major ou uma mais nova**. O `pg_dump`/`pg_restore` local precisa ser ≥ a maior das duas.
-2. Criar o projeto e o serviço PostgreSQL. Anotar o host/porta do **TCP proxy público** e a senha do `postgres`. Não copiar esses valores para o Git nem para a conversa.
-3. Obter a CA do servidor para `verify-full`. O README do template ([railwayapp-templates/postgres-ssl](https://github.com/railwayapp-templates/postgres-ssl)) informa duas coisas:
-   - A imagem gera uma CA própria em `/var/lib/postgresql/data/certs/root.crt`.
-   - O certificado inclui o domínio do TCP proxy e o domínio privado.
+1. Criar o projeto e o serviço PostgreSQL com a **mesma major da origem ou uma mais nova**. O workflow recusa destino mais antigo.
+2. Ativar o acesso público (TCP proxy) do Postgres e anotar host, porta e senha do `postgres`. Não colar esses valores no Git nem na conversa.
 
-   A documentação do próprio Railway não pôde ser lida neste ambiente. Confira no painel. Um caminho:
+## Fase 3 — ⏸ Aprovação: ambiente e segredos no GitHub
 
-   ```bash
-   # primeira e única conexão sem verificar o certificado (cifrada, mas sujeita a interceptação)
-   psql "postgresql://postgres@<host-do-proxy>:<porta>/railway?sslmode=require" \
-     -Atc "select pg_read_file('/var/lib/postgresql/data/certs/root.crt')" > .private/railway-ca.crt
-   chmod 600 .private/railway-ca.crt
-   ```
+1. Em **Settings → Environments**, criar `migracao-railway`:
+   - Marcar *Required reviewers* com você mesmo, para que cada execução espere a sua aprovação.
+   - Em *Deployment branches*, permitir só `main`.
+2. Adicionar os segredos **nesse ambiente**, não no repositório:
 
-   Se o painel do Railway oferecer um shell no serviço, compare a impressão digital: `openssl x509 -noout -fingerprint -sha256 -in root.crt` nos dois lados. A partir daqui, usar só `verify-full`:
+   | Segredo | Valor |
+   | --- | --- |
+   | `SUPABASE_ADMIN_URL` | URI do **Session pooler** (IPv4; os runners do GitHub não têm IPv6), usuário `postgres.<ref>`, sem `?sslmode` |
+   | `SUPABASE_CA_CERT` | Conteúdo do certificado em Database → Settings → SSL Configuration → Download Certificate |
+   | `RAILWAY_ADMIN_URL` | `postgresql://postgres:<senha>@<host-do-proxy>:<porta>/railway`, sem `?sslmode` |
+   | `RAILWAY_WEB_PASSWORD`, `RAILWAY_IMPORTER_PASSWORD` | Duas senhas diferentes, de 24 a 128 caracteres `[A-Za-z0-9_-.~]`, geradas no gerenciador de senhas. Guarde-as: entram nas URLs do app |
+   | `BACKUP_PASSPHRASE` | Opcional. Senha para abrir o backup guardado como artefato. Guarde-a no gerenciador |
+   | `RAILWAY_CA_CERT` | Preenchido na Fase 4 |
 
-   ```bash
-   psql "postgresql://postgres@<host-do-proxy>:<porta>/railway?sslmode=verify-full&sslrootcert=.private/railway-ca.crt" -c "select version();"
-   ```
+   Codifique caracteres especiais das senhas nas URLs (por exemplo, `@` vira `%40`).
 
-## Fase 4 — ⏸ Aprovação: estrutura no Railway
+## Fase 4 — CA do Railway (workflow `ca-railway`, só leitura)
 
-Altera o banco novo, que ainda está vazio. Não toca no Supabase.
+Em **Actions → Migração para o Railway → Run workflow**, escolha a etapa `ca-railway` e aprove a execução.
 
-1. Em `.env.migration.local`, definir temporariamente:
-   ```
-   DATABASE_MIGRATION_URL=postgresql://postgres:<SENHA>@<host-do-proxy>:<porta>/railway?sslmode=verify-full&sslrootcert=.private/railway-ca.crt
-   ```
-2. Rodar `npm run db:migrate`. O resultado esperado é "Aplicada" de 0001 a 0009. Rodar de novo deve mostrar "Já aplicada".
-3. Criar os logins do runtime (senhas novas e aleatórias, fora do Git):
-   ```sql
-   create role oraculo_web login inherit password '<SENHA_FORTE_LEITURA>';
-   create role oraculo_importer login inherit password '<SENHA_FORTE_SYNC>';
-   grant oraculo_reader to oraculo_web;
-   grant oraculo_sync to oraculo_importer;
-   grant connect on database railway to oraculo_web, oraculo_importer;
-   ```
+Esta é a **única** conexão sem verificar o certificado. Ela é cifrada, mas depende de confiança no primeiro uso. O script só aceita a CA lida se ela assinar o certificado apresentado e se esse certificado cobrir o host.
 
-## Fase 5 — ⏸ Aprovação: cópia dos dados
+Copie o bloco `BEGIN/END CERTIFICATE` do log para o segredo `RAILWAY_CA_CERT`. Se o painel do Railway tiver um shell no serviço, compare a impressão digital com `openssl x509 -noout -fingerprint -sha256 -in <arquivo root.crt>`. O caminho do arquivo segundo o README da imagem é `/var/lib/postgresql/data/certs/root.crt`.
 
-Só lê o Supabase e escreve no Railway. A partir do backup, **não sincronize nem congele nada** no app antigo, senão a cópia fica desatualizada.
+Depois rode a etapa `verificar`. As diferenças são esperadas nesse momento: o destino ainda está vazio. Os dois bancos precisam conectar e a versão precisa ser compatível.
 
-1. Backup da origem, com `DATABASE_MIGRATION_URL` apontando de volta para o Supabase e `BACKUP_CA_CERT=.private/supabase-ca.crt`: rodar `npm run db:backup`. Guarde o arquivo: ele é também o ponto de retorno.
-2. Restaurar no destino:
-   ```bash
-   RESTORE_BACKUP_FILE=.private/backups/<arquivo>.dump.gpg \
-   RESTORE_TARGET_CONFIRM=<host-do-proxy, exatamente como em DATABASE_TARGET_URL> \
-   npm run db:restore
-   ```
-   O script confere se o destino tem exatamente as migrações do repositório e só linhas-semente. Os dados são reordenados pelas chaves estrangeiras, que continuam verificadas, e entram numa transação. Em qualquer falha, nada é confirmado.
-3. Rodar `npm run db:compare`. **Só seguir se terminar com "Origem e destino são equivalentes."** Diferenças em `permissões dos papéis do app` indicam um grant manual feito só no Supabase. Revise antes de seguir.
+## Fase 5 — ⏸ Aprovação: estrutura no Railway (workflow `estrutura`)
 
-## Fase 6 — ⏸ Aprovação: deploy do app no Railway
+Rode a etapa `estrutura` com `confirmar_destino` igual ao host do proxy. Ela altera só o banco novo.
 
-1. Criar um serviço a partir do repositório GitHub, no branch principal. O Node 24 vem de `engines`/`.nvmrc`. Build: `npm run build`. Start: `npm run start` (`next start` usa a variável `PORT`).
-2. Gerar o domínio público e voltar à Fase 1, passo 2, para cadastrar `https://<domínio>/auth/callback`. Esse passo também pede aprovação.
-3. Variáveis do serviço (todas secretas, nenhuma `NEXT_PUBLIC_`):
+O resultado esperado:
+- "Aplicada" de 0001 a 0009.
+- "Criado" para os dois logins.
+- Duas linhas `OK` para os testes dos logins.
+
+Repetir a etapa é seguro.
+
+## Fase 6 — ⏸ Aprovação: cópia dos dados (workflow `copiar`)
+
+Só lê o Supabase e escreve no Railway. A partir daqui, **não sincronize nem congele nada** no app antigo.
+
+1. Rode a etapa `copiar` com `confirmar_destino`. Marque `guardar_backup` se quiser o arquivo criptografado como artefato por 30 dias, como ponto de retorno. Isso exige `BACKUP_PASSPHRASE`. O arquivo contém os seus dados, cifrados com AES-256.
+2. A execução só fica verde se terminar com **"Origem e destino são equivalentes."** Diferenças em `permissões dos papéis do app` indicam um grant manual feito só no Supabase: revise antes de seguir.
+3. Com a cópia confirmada, **apague o segredo `SUPABASE_ADMIN_URL`** do ambiente. Mantenha os segredos do Railway até terminar a Fase 8.
+
+## Fase 7 — ⏸ Aprovação: deploy do app no Railway e redirect no Google
+
+1. No Railway, criar um serviço a partir deste repositório GitHub, branch `main`. O Node 24 vem de `engines`/`.nvmrc`. Build: `npm run build`. Start: `npm run start` (`next start` usa a variável `PORT`).
+2. Gerar o domínio público do serviço.
+3. No Google Cloud, em **Google Auth Platform → Clients**, abrir o cliente Web que o Supabase usa:
+   - Em *Authorized redirect URIs*, **adicionar** `https://<domínio>/auth/callback`. Não remover o redirect do Supabase ainda.
+   - Se você não tiver o client secret, criar outro com *Add secret*.
+   - Escopo: basta `openid`.
+   - Em modo *Testing*, manter a sua conta como test user.
+4. Variáveis do serviço (todas secretas, nenhuma `NEXT_PUBLIC_`):
 
    | Variável | Valor |
    | --- | --- |
    | `APP_ORIGIN` | `https://<domínio>`, exato |
    | `APP_TIMEZONE` | `America/Sao_Paulo` |
-   | `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` | Fase 1 |
-   | `AUTH_SESSION_SECRET` | **novo** valor, diferente do local |
-   | `OWNER_GOOGLE_SUB`, `OWNER_USER_ID` | Fase 2 |
-   | `DATABASE_READ_URL` | `postgresql://oraculo_web:<senha>@<domínio-privado>:5432/railway`, **sem** `sslmode` |
-   | `DATABASE_SYNC_URL` | `postgresql://oraculo_importer:<senha>@<domínio-privado>:5432/railway`, **sem** `sslmode` |
-   | `DATABASE_CA_CERT` | Conteúdo de `.private/railway-ca.crt`. Com ele o app verifica certificado e host (`verify-full`) |
+   | `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` | Do cliente OAuth |
+   | `AUTH_SESSION_SECRET` | Aleatório, com 32 caracteres ou mais (gerador do gerenciador de senhas) |
+   | `OWNER_USER_ID`, `OWNER_GOOGLE_SUB` | Fase 1 |
+   | `DATABASE_READ_URL` | `postgresql://oraculo_web:<RAILWAY_WEB_PASSWORD>@<domínio-privado>:5432/railway`, **sem** `sslmode` |
+   | `DATABASE_SYNC_URL` | `postgresql://oraculo_importer:<RAILWAY_IMPORTER_PASSWORD>@<domínio-privado>:5432/railway`, **sem** `sslmode` |
+   | `DATABASE_CA_CERT` | O mesmo PEM de `RAILWAY_CA_CERT`. Com ele o app verifica certificado e host |
    | `GOOGLE_DRIVE_FOLDER_ID` ou `SEASON_SOURCES_JSON`, `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY`, `SOURCE_SEASON` | Os mesmos de hoje |
 
-   Use o domínio privado do serviço Postgres (variável `RAILWAY_PRIVATE_DOMAIN`). O certificado da imagem inclui esse nome. **Não** coloque `DATABASE_MIGRATION_URL` nem a senha do `postgres` no serviço web.
-4. Fazer o deploy.
+   Use o domínio privado do Postgres (variável `RAILWAY_PRIVATE_DOMAIN`). O certificado da imagem inclui esse nome. **Não** coloque a senha do `postgres` no serviço web.
+5. Fazer o deploy.
 
-## Fase 7 — Verificação depois da troca
+## Fase 8 — Verificação depois da troca
 
-1. Abrir `https://<domínio>`, entrar com Google, conferir Início, Álbuns, Top 50, Playoffs, Estatísticas e Histórico. Os dados devem ser os mesmos do app antigo.
-2. Rodar `npm run db:compare` de novo **antes** de sincronizar, para confirmar que nada mudou desde a cópia.
-3. Fazer uma sincronização (o botão Sincronizar). Conferir em `/sincronizacao`.
+1. Antes de sincronizar, rode `verificar` de novo (se `SUPABASE_ADMIN_URL` ainda existir) para confirmar "equivalentes".
+2. Abrir `https://<domínio>`, entrar com Google e conferir Início, Álbuns, Top 50, Playoffs, Estatísticas e Histórico.
+3. Fazer uma sincronização pelo botão Sincronizar e conferir em `/sincronizacao`.
 4. Sair e conferir que `/` volta para o login.
+5. Apagar do ambiente `migracao-railway` os segredos `RAILWAY_ADMIN_URL`, `RAILWAY_WEB_PASSWORD` e `RAILWAY_IMPORTER_PASSWORD`. O app já tem os valores de que precisa.
 
-## Retorno (se algo der errado antes da Fase 8)
+## Retorno (antes da Fase 9)
 
-O Supabase não foi alterado. Para voltar, use o app local na versão anterior ao novo login (`git checkout` do commit anterior), com as variáveis do Supabase. Atenção: sincronizações feitas no Railway depois da troca não existem no Supabase.
+O Supabase não foi alterado, e o backup da Fase 6 (se guardado) também serve de retorno. A versão atual do código não fala mais com o Supabase Auth: voltar ao app antigo exige o commit anterior ao novo login. Sincronizações feitas no Railway depois da troca não existem no Supabase.
 
-## Fase 8 — ⏸ Aprovação: desativar o Supabase (depois de alguns dias de uso estável)
+## Fase 9 — ⏸ Aprovação: desativar o Supabase (depois de alguns dias de uso estável)
 
-1. Fazer um backup final do Supabase (`npm run db:backup`) e guardá-lo fora deste computador.
+1. Garantir um backup final do Supabase, guardado fora do GitHub: por exemplo, o artefato da Fase 6, baixado com a `BACKUP_PASSPHRASE` anotada.
 2. No Google, remover o redirect do Supabase e o client secret antigo, se você criou um novo.
 3. Pausar ou excluir o projeto Supabase.
-4. Daqui em diante, o backup usa o Railway: `DATABASE_MIGRATION_URL` com a URL pública do Railway e `BACKUP_CA_CERT=.private/railway-ca.crt`. Veja [backup.md](backup.md).
 
-O README da imagem também descreve backups opcionais (pgBackRest para armazenamento S3-compatível). Eles exigem um bucket e podem gerar custo, por isso ficam fora deste roteiro.
+Pendente: os backups recorrentes do banco no Railway. Hoje o `db:backup` roda à mão; um workflow agendado para ele seria um passo separado. O README da imagem também descreve backups opcionais (pgBackRest para armazenamento S3-compatível), que exigem bucket e podem gerar custo.
