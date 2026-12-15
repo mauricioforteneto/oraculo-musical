@@ -1,5 +1,7 @@
 # Migração do Supabase para o Railway
 
+> **Suspensa em 15/12/2026.** O app voltou ao login e ao banco do Supabase (código anterior ao PR #5). A cópia do banco nunca rodou e o Postgres do Railway ficou como estava. O workflow e os scripts continuam no repositório e só rodam à mão. Antes de retomar, o login Google direto precisaria ser reaplicado.
+
 Roteiro para levar o banco PostgreSQL e o login Google do Supabase para o Railway. O código está pronto e testado. **Nenhuma conta foi alterada** (Supabase, Railway, Google Cloud) e nada foi implantado.
 
 Cada fase marcada com **⏸ Aprovação** altera uma conta externa ou a produção. Ela só começa depois do seu sim explícito para aquela fase. Um sim vale só para a fase em que foi dado.

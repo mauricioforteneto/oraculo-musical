@@ -67,7 +67,10 @@ alterar esse destino com `LAYOUT_ARTIFACT_DIR` e escolher um navegador instalado
 com `CHROMIUM_PATH`; sem essa variável, o teste prefere o Chromium instalado
 pelo Playwright e aceita `/usr/bin/chromium` como alternativa.
 
-## Migração para o Railway (manual)
+## Migração para o Railway (manual, suspensa)
+
+Suspensa em 15/12/2026: o app voltou ao Supabase. Não disparar sem retomar o roteiro.
+
 
 O workflow **Migração para o Railway** (`.github/workflows/migracao-railway.yml`) é diferente dos demais. Ele usa credenciais administrativas e altera bancos reais.
 
