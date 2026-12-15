@@ -1,5 +1,7 @@
 # Migração do Supabase para o Railway
 
+> **Suspensa em 15/12/2026.** O app voltou ao login e ao banco do Supabase (código anterior ao PR #5). A cópia do banco nunca rodou e o Postgres do Railway ficou como estava. O workflow e os scripts continuam no repositório e só rodam à mão. Antes de retomar, o login Google direto precisaria ser reaplicado.
+
 Roteiro para levar o banco PostgreSQL e o login Google do Supabase para o Railway. O código está pronto e testado. **Nenhuma conta foi alterada** (Supabase, Railway, Google Cloud) e nada foi implantado.
 
 Cada fase marcada com **⏸ Aprovação** altera uma conta externa ou a produção. Ela só começa depois do seu sim explícito para aquela fase. Um sim vale só para a fase em que foi dado.
@@ -94,7 +96,7 @@ Guarde `owner_user_id` e `owner_google_sub` no gerenciador de senhas. Eles entra
 
 ## Fase 3 — ⏸ Aprovação: ambiente e segredos no GitHub
 
-1. Em **Settings → Environments**, criar `migracao-railway`:
+1. Em **Settings → Environments**, criar `migracao-railway`, com esse nome exato. Se o workflow rodar antes, o GitHub cria um ambiente vazio com esse nome, e os segredos precisam estar **nele**:
    - Marcar *Required reviewers* com você mesmo, para que cada execução espere a sua aprovação.
    - Em *Deployment branches*, permitir só `main`.
 2. Adicionar os segredos **nesse ambiente**, não no repositório:
@@ -122,7 +124,7 @@ Depois rode a etapa `verificar`. As diferenças são esperadas nesse momento: o 
 
 ## Fase 5 — ⏸ Aprovação: estrutura no Railway (workflow `estrutura`)
 
-Rode a etapa `estrutura` com `confirmar_destino` igual ao host do proxy. Ela altera só o banco novo.
+Rode a etapa `estrutura` com `confirmar_destino` igual **só ao host** do proxy (por exemplo `nome.proxy.rlwy.net`): sem usuário, senha, porta ou `/railway`. Esse campo aparece na execução e não é secreto; o workflow recusa qualquer coisa que pareça URL. Ela altera só o banco novo.
 
 O resultado esperado:
 - "Aplicada" de 0001 a 0009.

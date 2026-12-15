@@ -10,7 +10,7 @@ on:
         required: true
         options: [verificar, ca-railway, estrutura, copiar]
       confirmar_destino:
-        description: "Host do Railway (o mesmo de RAILWAY_ADMIN_URL). Obrigatório em estrutura e copiar."
+        description: "Só o host do Railway, ex.: nome.proxy.rlwy.net (sem senha, porta ou /railway). Obrigatório em estrutura e copiar."
         type: string
         required: false
       guardar_backup:
