@@ -24,7 +24,7 @@ O app atual ignora as abas que ainda não importa. A planilha pode ter todas as 
 - **Empates só pelo 3º lugar.** Ficam em `Desempates de chave`, contexto `Terceiro lugar`, e não em Desempates mensais. Isso mantém válida a regra `2027-monthly-1` que já está no app, onde uma decisão em empate sem efeito nas vagas fica marcada como inválida. Quando um empate na 2ª vaga já ordena o grupo, o 3º colocado sai dessa decisão.
 - **Confrontos.**
   - IDs fixos: `S1-R1-n`, `S1-R2-n`, `S2-R1-n`, `S2-R2-n`, `Q1`–`Q4`, `SF1`, `SF2` e `FINAL`.
-  - O lado A tem sempre o melhor seed. Na final com o mesmo seed, o lado A é S1.
+  - O lado A tem sempre o melhor seed. O seed é sempre o original na conferência. Na fase final, se forem iguais, o lado A é S1.
   - `Vencedor` é `A` ou `B`, nunca o nome do disco.
   - Pilares do confronto de 0 a 5 por lado. `Total` só serve de conferência.
   - A confirmação só é exigida quando o `Critério` é `Reescuta`.

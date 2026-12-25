@@ -43,6 +43,7 @@ Você mantém a planilha da temporada 2027 do Oráculo Musical: minhas avaliaç�
 - Depois do primeiro jogo de uma conferência, os meses dela ficam travados.
 
 **Fase final, em dezembro.**
+- Os 4 sobreviventes de cada conferência são numerados de 1º a 4º pela ordem do seed original. Se passarem os seeds 1, 3, 6 e 8, eles viram 1º, 2º, 3º e 4º.
 - Quartas: Q1 = 1ºS1×4ºS2, Q2 = 3ºS1×2ºS2, Q3 = 4ºS1×1ºS2, Q4 = 2ºS1×3ºS2.
 - Semifinais: SF1 = vencedor de Q1 × vencedor de Q2; SF2 = vencedor de Q3 × vencedor de Q4.
 - Final: vencedores das semifinais.
@@ -110,7 +111,7 @@ Você mantém a planilha da temporada 2027 do Oráculo Musical: minhas avaliaç�
 - Lados A e B:
   - Preencha conferência, seed, artista e álbum de cada lado.
   - Preencha os 4 pilares do confronto, de 0 a 5, e o total.
-  - O lado A é sempre o de melhor seed. Na final com o mesmo seed, o lado A é S1.
+  - O lado A é sempre o de melhor seed. `Seed` é sempre o seed original na conferência, não a numeração de 1º a 4º. Na fase final, se os seeds forem iguais, o lado A é S1.
 - `Vencedor`: `A` ou `B`.
 - `Critério`: o que decidiu o jogo. Pode ser `Nota /20`, `Replay & Impacto`, `Consistência & Narrativa`, `Seed`, `Nota original` ou `Reescuta`.
 - As colunas de confirmação só se preenchem quando o critério for `Reescuta`.

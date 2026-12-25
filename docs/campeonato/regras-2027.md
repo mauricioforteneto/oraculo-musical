@@ -14,7 +14,7 @@ Dezembro não classifica para o campeonato. Toda avaliação concluída em dezem
 
 ## Desempates
 
-Empates que alterem a ocupação das vagas ou o terceiro lugar do mês exigem reescuta e decisão explícita do proprietário. Registrar o grupo completo e a ordem em Desempates mensais, com autor, data e referência da confirmação, preservando as notas originais. Ordenação alfabética de apresentação não decide uma vaga.
+Empates que alterem a ocupação das vagas ou o terceiro lugar do mês exigem reescuta e decisão explícita do proprietário. Registrar o grupo completo e a ordem com autor, data e referência da confirmação, preservando as notas originais: em Desempates mensais quando o empate decide uma das duas vagas; em Desempates de chave, contexto Terceiro lugar, quando é só pelo terceiro lugar. Se a decisão pela segunda vaga já ordena o grupo, o terceiro colocado sai dela. Ordenação alfabética de apresentação não decide uma vaga.
 
 ## Repescagem
 
@@ -47,7 +47,7 @@ Depois do primeiro jogo de uma conferência, os meses dela ficam travados: corre
 
 ## Fase final
 
-Em dezembro, com os oito sobreviventes. Quartas cruzadas pelo seed de cada um na sua conferência, sem confronto entre álbuns do mesmo semestre nas quartas:
+Em dezembro, com os oito sobreviventes. Os quatro de cada conferência são numerados de 1º a 4º pela ordem do seed original: se passarem os seeds 1, 3, 6 e 8, eles viram 1º, 2º, 3º e 4º. Quartas cruzadas por essa numeração, sem confronto entre álbuns do mesmo semestre nas quartas:
 
 - Q1: 1º S1 × 4º S2.
 - Q2: 3º S1 × 2º S2.
@@ -64,7 +64,7 @@ Empate no total /20, como em 2026:
 
 1. Maior Replay & Impacto no confronto.
 2. Maior Consistência & Narrativa no confronto.
-3. Melhor seed na conferência.
+3. Melhor seed original na conferência.
 4. Maior nota original, quando os dois têm o mesmo seed em conferências diferentes.
 5. Persistindo a igualdade, reescuta e decisão confirmada.
 
