@@ -48,7 +48,7 @@ Esta entrega prepara o código; não altera a configuração nem migra o banco d
 ```sql
 INSERT INTO oraculo.sources (season, folder_id)
 VALUES (2027, 'SUBSTITUIR_PELO_ID_PRIVADO_2027')
-ON CONFLICT (season, folder_id) DO NOTHING;
+ON CONFLICT (folder_id) DO NOTHING;
 ```
 
 4. Configure no servidor `SEASON_SOURCES_JSON` com **ambas** as pastas: `{"2026":"ID_PRIVADO_2026","2027":"ID_PRIVADO_2027"}`. Mantenha `SOURCE_SEASON=2026` enquanto esse for o padrão desejado. Nunca coloque IDs reais no Git ou no cliente. Não vincule a mesma pasta a dois anos.
